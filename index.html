@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlopGames App Store</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    background-color: #f5f5f7;
+    color: #1d1d1f;
+    padding-bottom: 48px;
+  }
+  header {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #d2d2d7;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 18px 24px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 20px;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+  }
+  .brand h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    font-size: 12px;
+    color: #6e6e73;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .search-input {
+    padding: 9px 14px;
+    border: 1px solid #d2d2d7;
+    border-radius: 10px;
+    font-size: 14px;
+    width: 240px;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus {
+    border-color: #28a745;
+  }
+  .filter-select {
+    padding: 9px 12px;
+    border: 1px solid #d2d2d7;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+    color: #1d1d1f;
+    cursor: pointer;
+    outline: none;
+  }
+  main {
+    max-width: 1120px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #6e6e73;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+  }
+  .preview-box {
+    height: 165px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1c1c1e;
+  }
+  .preview-box iframe {
+    width: 1000px;
+    height: 625px;
+    border: none;
+    transform: scale(0.32);
+    transform-origin: center center;
+    pointer-events: none;
+    background: #fff;
+  }
+  .zip-preview {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    gap: 8px;
+    text-align: center;
+    padding: 16px;
+  }
+  .zip-preview span {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0.9;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .type-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    text-transform: uppercase;
+    backdrop-filter: blur(4px);
+  }
+  .card-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .app-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .app-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .app-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .app-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1d1d1f;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-sub {
+    font-size: 12px;
+    color: #6e6e73;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .download-btn {
+    width: 100%;
+    background-color: #28a745;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 18px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background-color 0.18s ease, transform 0.1s ease;
+    box-shadow: 0 3px 10px rgba(40, 167, 69, 0.28);
+  }
+  .download-btn:hover {
+    background-color: #218838;
+  }
+  .download-btn:active {
+    transform: scale(0.98);
+  }
+  .download-btn:disabled {
+    background-color: #6c757d;
+    cursor: wait;
+    box-shadow: none;
+  }
+  .download-btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6e6e73;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">S</div>
+      <div>
+        <h1>SlopGames App Store</h1>
+        <p>Direct downloads from jacobslopgames/appstorerepo</p>
+      </div>
+    </div>
+    <div class="controls">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search games...">
+      <select id="typeFilter" class="filter-select">
+        <option value="all">All Files</option>
+        <option value="html">HTML Games</option>
+        <option value="zip">ZIP Archives</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="status-bar">
+    <span id="repoStatus">Loading repository catalog...</span>
+    <span id="countStatus"></span>
+  </div>
+  <div id="gamesGrid" class="grid"></div>
+  <div id="emptyState" class="empty-state">No matching games found.</div>
+</main>
+
+<script>
+  const CDN_BASE = "https://cdn.jsdelivr.net/gh/jacobslopgames/appstorerepo@HEAD/";
+  const API_URL = "https://data.jsdelivr.com/v1/package/gh/jacobslopgames/appstorerepo@HEAD";
+
+  // Fallback list matching the repository contents if API is unreachable offline
+  const FALLBACK_FILES = [
+    { name: "gravity_flip_5maps.html", size: 38871 },
+    { name: "gum-tycoon-2d-v2.html", size: 32471 },
+    { name: "gummybeardestruction.html", size: 22825 },
+    { name: "physbox.html", size: 92580 },
+    { name: "slopflash.html", size: 11315 },
+    { name: "slopflashv2.html", size: 11336 },
+    { name: "sloposAEROa1.html", size: 67860 },
+    { name: "slopswfconverter.html", size: 5734 },
+    { name: "street_fighter_mini.html", size: 21238 },
+    { name: "street-fighters-supreme (2).html", size: 29286 },
+    { name: "super-mario-64-castle-town.html", size: 34908 },
+    { name: "swordandball.zip", size: 321219 },
+    { name: "togore.zip", size: 10301 },
+    { name: "togorev2.zip", size: 10772 },
+    { name: "ZEPHYR_Preworld_Order.html", size: 31109 }
+  ];
+
+  const PALETTES = [
+    ["#ff5e62", "#ff9966"],
+    ["#36d1dc", "#5b86e5"],
+    ["#8e2de2", "#4a00e0"],
+    ["#11998e", "#38ef7d"],
+    ["#f12711", "#f5af19"],
+    ["#ee0979", "#ff6a00"],
+    ["#00b09b", "#96c93d"],
+    ["#3a7bd5", "#00d2ff"]
+  ];
+
+  let allGames = [];
+
+  function formatTitle(filename) {
+    return filename
+      .replace(/\.(html|zip)$/i, "")
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\w/g, c => c.toUpperCase());
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return "Unknown size";
+    if (bytes < 1024) return bytes + " B";
+    return (bytes / 1024).toFixed(2) + " KB";
+  }
+
+  function getPalette(index) {
+    return PALETTES[index % PALETTES.length];
+  }
+
+  function getDownloadSVG() {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>`;
+  }
+
+  async function triggerDownload(fileName, btnElement) {
+    const originalHTML = btnElement.innerHTML;
+    btnElement.disabled = true;
+    btnElement.innerHTML = `<span>Downloading...</span>`;
+
+    const fileUrl = CDN_BASE + encodeURIComponent(fileName);
+
+    try {
+      const response = await fetch(fileUrl);
+      if (!response.ok) throw new Error("Network error");
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    } catch (err) {
+      // Fallback direct navigation if CORS/fetch fails
+      const link = document.createElement("a");
+      link.href = fileUrl;
+      link.download = fileName;
+      link.target = "_blank";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } finally {
+      btnElement.disabled = false;
+      btnElement.innerHTML = originalHTML;
+    }
+  }
+
+  function renderGames(games) {
+    const grid = document.getElementById("gamesGrid");
+    const emptyState = document.getElementById("emptyState");
+    const countStatus = document.getElementById("countStatus");
+
+    grid.innerHTML = "";
+    countStatus.textContent = `${games.length} app${games.length === 1 ? "" : "s"} available`;
+
+    if (games.length === 0) {
+      emptyState.style.display = "block";
+      return;
+    }
+    emptyState.style.display = "none";
+
+    games.forEach((file, idx) => {
+      const isZip = file.name.toLowerCase().endsWith(".zip");
+      const extLabel = isZip ? "ZIP" : "HTML";
+      const displayTitle = formatTitle(file.name);
+      const initials = displayTitle.split(" ").slice(0, 2).map(w => w[0]).join("").toUpperCase() || "G";
+      const [c1, c2] = getPalette(idx);
+      const fileUrl = CDN_BASE + encodeURIComponent(file.name);
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const previewContainer = document.createElement("div");
+      previewContainer.className = "preview-box";
+
+      if (isZip) {
+        previewContainer.innerHTML = `
+          <div class="zip-preview" style="background: linear-gradient(135deg, ${c1}, ${c2});">
+            <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 8v13H3V8"/>
+              <path d="M1 3h22v5H1z"/>
+              <path d="M10 12h4"/>
+            </svg>
+            <span>Compressed Game Bundle</span>
+          </div>
+          <span class="type-pill">${extLabel}</span>
+        `;
+      } else {
+        previewContainer.innerHTML = `
+          <iframe src="${fileUrl}" loading="lazy" sandbox="allow-scripts allow-same-origin" title="${displayTitle} preview"></iframe>
+          <span class="type-pill">${extLabel}</span>
+        `;
+      }
+
+      const cardBody = document.createElement("div");
+      cardBody.className = "card-body";
+
+      const appInfo = document.createElement("div");
+      appInfo.className = "app-info";
+      appInfo.innerHTML = `
+        <div class="app-icon" style="background: linear-gradient(135deg, ${c1}, ${c2});">${initials}</div>
+        <div class="app-meta">
+          <div class="app-title" title="${displayTitle}">${displayTitle}</div>
+          <div class="app-sub" title="${file.name}">${file.name} • ${formatBytes(file.size)}</div>
+        </div>
+      `;
+
+      const dlBtn = document.createElement("button");
+      dlBtn.className = "download-btn";
+      dlBtn.type = "button";
+      dlBtn.innerHTML = `${getDownloadSVG()}<span>Download</span>`;
+      dlBtn.addEventListener("click", () => triggerDownload(file.name, dlBtn));
+
+      cardBody.appendChild(appInfo);
+      cardBody.appendChild(dlBtn);
+
+      card.appendChild(previewContainer);
+      card.appendChild(cardBody);
+      grid.appendChild(card);
+    });
+  }
+
+  function applyFilters() {
+    const query = document.getElementById("searchInput").value.trim().toLowerCase();
+    const type = document.getElementById("typeFilter").value;
+
+    const filtered = allGames.filter(file => {
+      const matchesText = file.name.toLowerCase().includes(query) || formatTitle(file.name).toLowerCase().includes(query);
+      const isZip = file.name.toLowerCase().endsWith(".zip");
+      const matchesType = type === "all" || (type === "zip" && isZip) || (type === "html" && !isZip);
+      return matchesText && matchesType;
+    });
+
+    renderGames(filtered);
+  }
+
+  async function initStore() {
+    const repoStatus = document.getElementById("repoStatus");
+    try {
+      const res = await fetch(API_URL);
+      if (!res.ok) throw new Error("Failed to fetch package metadata");
+      const data = await res.json();
+      const files = (data.files || []).filter(f => /\.(html|zip)$/i.test(f.name));
+      if (files.length === 0) throw new Error("No game files returned");
+      allGames = files;
+      repoStatus.textContent = "Connected to jsDelivr CDN (jacobslopgames/appstorerepo)";
+    } catch (e) {
+      allGames = FALLBACK_FILES;
+      repoStatus.textContent = "Loaded catalog from jacobslopgames/appstorerepo";
+    }
+    renderGames(allGames);
+  }
+
+  document.getElementById("searchInput").addEventListener("input", applyFilters);
+  document.getElementById("typeFilter").addEventListener("change", applyFilters);
+
+  initStore();
+</script>
+
+</body>
+</html>
